@@ -1,8 +1,8 @@
 # E-Commerce Database Design
 
-A complete **relational database design** for an e-commerce platform — covering requirement analysis, ER modeling, normalization to 3NF, and a documented query specification.
+A complete **relational database design** for an e-commerce platform — covering requirement analysis, ER modeling, normalization to 3NF, and a **runnable SQL implementation** (DDL, sample data, and analytical queries).
 
-> **Note:** This is a **design deliverable**, not an executable implementation. The repository ships ER and relational-model diagrams plus a full design report; there is no SQL DDL or runnable schema in this repo.
+> The design diagrams and report live in `docs/`; the executable schema lives in `sql/`. The schema targets **PostgreSQL** and also loads on **SQLite 3** (verified — see [Running the SQL](#running-the-sql)).
 
 ## Project Objective
 
@@ -22,7 +22,31 @@ Model an e-commerce system capable of managing:
 | **3. ER Restructuring** | Eliminated generalizations and multivalued attributes for relational compatibility |
 | **4. Logical Schema** | Mapped ER to tables with primary/foreign keys following relational design standards |
 | **5. Normalization** | Verified all relations up to Third Normal Form (3NF) |
-| **6. Query Specification** | SQL query patterns for customers, orders, inventory, reviews, and services — documented in the design report (`docs/The E-commerce Platform.pdf`). No `.sql` files are shipped in this repo. |
+| **6. SQL Implementation** | Logical schema realized as runnable DDL (`sql/schema.sql`), sample data (`sql/seed.sql`), and 8 analytical queries (`sql/queries.sql`). |
+
+## The SQL
+
+| File | Contents |
+|------|----------|
+| [`sql/schema.sql`](sql/schema.sql) | `CREATE TABLE` DDL for all 18 relations, 3NF, with primary/foreign keys, `CHECK` constraints, and FK indexes. The `customer → {individual, company}` and `item → {product, subscription, training_program}` generalizations are mapped as subclass tables sharing the superclass key. |
+| [`sql/seed.sql`](sql/seed.sql) | A small, internally-consistent dataset (customers, catalogue, orders, reviews, suppliers). |
+| [`sql/queries.sql`](sql/queries.sql) | 8 example queries: order totals, top sellers, average ratings, lifetime spend, inventory health, supplier sourcing, the service catalogue, and active contracts. |
+
+A few attributes are typed more strictly than the diagram (phone/tracking numbers as `VARCHAR`, restock/contract fields as `DATE`, money as `NUMERIC`, ratings with a `1..5 CHECK`); these deviations are flagged inline in `schema.sql`.
+
+## Running the SQL
+
+```bash
+# PostgreSQL
+createdb ecommerce
+psql ecommerce -f sql/schema.sql -f sql/seed.sql
+psql ecommerce -f sql/queries.sql
+
+# SQLite (quick, no server)
+sqlite3 ecommerce.db < sql/schema.sql
+sqlite3 ecommerce.db < sql/seed.sql
+sqlite3 -header -column ecommerce.db < sql/queries.sql
+```
 
 ## Diagrams
 
@@ -41,6 +65,10 @@ Ecommerce-database-design/
 │   ├── Restructured_ER.png          # Restructured ER Diagram
 │   ├── Relational_Model.png         # Relational Model
 │   └── The E-commerce Platform.pdf  # Full documentation
+├── sql/
+│   ├── schema.sql                   # CREATE TABLE DDL (3NF)
+│   ├── seed.sql                     # sample data
+│   └── queries.sql                  # example analytical queries
 ├── LICENSE
 └── README.md
 ```
